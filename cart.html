@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title"><div class="kicker">CUS-04</div><h1 class="serif">Shopping cart</h1></div>
+    <div class="split" id="root"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("shop");
+    const s = GS.state();
+    const lines = s.cart.map(c => ({...c, p: s.products.find(p=>p.id===c.id)})).filter(x=>x.p);
+    const total = lines.reduce((a,l)=>a + GS.productPrice(l.p).total * l.qty, 0);
+    document.getElementById("root").innerHTML = `
+      <div class="panel table-wrap">
+        ${lines.length?`<table><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>
+          ${lines.map(l=>`<tr>
+            <td><b>${l.p.name}</b><div class="muted">${l.p.purity} · ${l.p.weight} g</div></td>
+            <td class="qty"><button data-id="${l.id}" data-d="-1">−</button>${l.qty}<button data-id="${l.id}" data-d="1">+</button></td>
+            <td>${GS.money(GS.productPrice(l.p).total*l.qty)}</td>
+          </tr>`).join("")}
+        </tbody></table>`:`<p class="muted">Your cart is empty. <a href="catalog.html"><b>Browse catalogue</b></a></p>`}
+      </div>
+      <div class="panel">
+        <h3 class="serif">Summary</h3>
+        <div class="row"><span>Subtotal</span><b>${GS.money(total)}</b></div>
+        <p class="muted">Taxes and making charges are included in the displayed product price for this demo.</p>
+        <a class="btn btn-gold" ${lines.length?`href="checkout.html"`:`style="pointer-events:none;opacity:.5"`}>Checkout</a>
+      </div>`;
+    document.querySelectorAll("[data-id]").forEach(b => b.onclick = () => {
+      const line = s.cart.find(c=>c.id===b.dataset.id);
+      GS.setQty(b.dataset.id, line.qty + Number(b.dataset.d));
+      location.reload();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="kicker">CUS-10 · Registration</div>
+      <h1 class="serif">Create your gold account</h1>
+      <p class="muted">Onboarding also adds the customer to the people directory used by the shop.</p>
+      <form class="form" id="f">
+        <label>Full name</label><input required placeholder="Your name" />
+        <label>Mobile</label><input required placeholder="10-digit mobile" />
+        <label>Email</label><input required type="email" placeholder="you@email.com" />
+        <label>Password</label><input required type="password" minlength="6" />
+        <label class="muted"><input type="checkbox" required style="width:auto" /> I agree to recurring gold terms (weight credited only after successful payment)</label>
+        <button class="btn btn-gold" type="submit">Register & continue to MFA</button>
+        <a href="login.html">Already registered? Sign in</a>
+      </form>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      sessionStorage.setItem("mfa_pending", "customer");
+      sessionStorage.setItem("mfa_email", "new.customer@demo.shop");
+      location.href = "mfa.html";
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Product · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap split" style="padding-top:28px" id="root"></div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("shop");
+    const id = new URLSearchParams(location.search).get("id") || "p1";
+    const p = GS.state().products.find(x => x.id === id) || GS.state().products[0];
+    const pr = GS.productPrice(p);
+    const goldNeed = p.eligibleGold ? p.weight : 0;
+    const bal = GS.state().goldBalance;
+    document.getElementById("root").innerHTML = `
+      <div class="product-art" style="height:420px;border-radius:28px">${jewelSvg()}</div>
+      <div class="panel">
+        <div class="kicker">${p.category} · CUS-05 / CUS-19</div>
+        <h1 class="serif">${p.name}</h1>
+        <p class="muted">${p.purity} · ${p.weight} g · ${p.stock} in counter stock</p>
+        ${pr.offer?`<div class="chip">${pr.offer} applied</div>`:""}
+        <p class="price" style="font-size:32px;margin:12px 0">${GS.money(pr.total)}</p>
+        <p class="muted">Gold value ${GS.money(pr.gold)} · Making ${GS.money(pr.making)}</p>
+        <div class="note">Offer price is visible on this card. Making charges follow the live campaign rules.</div>
+        ${p.eligibleGold ? `<p class="muted" style="margin-top:12px">Required gold weight: <b>${p.weight} g</b>. Your wallet: <b>${GS.grams(bal)}</b>.
+          ${bal >= goldNeed ? "You can pay fully with recurring gold." : `Shortfall ${(goldNeed-bal).toFixed(3)} g payable at today’s rate.`}</p>` : `<p class="muted">This design is not eligible for recurring-gold redemption.</p>`}
+        <div class="actions" style="margin-top:18px">
+          <button class="btn btn-ghost" id="cart">Add to cart</button>
+          <a class="btn btn-gold" id="buyCash" href="checkout.html">Buy now</a>
+          ${p.eligibleGold?`<a class="btn btn-dark" id="buyGold" href="checkout.html">Buy with gold</a>`:""}
+        </div>
+      </div>`;
+    document.getElementById("cart").onclick = () => { GS.addToCart(p.id); toast("Added to cart"); location.reload(); };
+    const startBuy = (gold) => {
+      sessionStorage.setItem("gs_buy", p.id);
+      sessionStorage.setItem("gs_gold", gold ? "1" : "0");
+    };
+    document.getElementById("buyCash").onclick = () => startBuy(false);
+    const g = document.getElementById("buyGold");
+    if (g) g.onclick = () => startBuy(true);
+  </script>
+</body>
+</html>

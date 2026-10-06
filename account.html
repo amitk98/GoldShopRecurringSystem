@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Account · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title"><div class="kicker">Profile</div><h1 class="serif">My account</h1></div>
+    <div class="split">
+      <div class="panel" id="prof"></div>
+      <div class="panel">
+        <h3 class="serif">Security</h3>
+        <p class="muted">MFA is enabled. Session is demo-only and stored in this browser.</p>
+        <button class="btn btn-danger" id="out">Sign out</button>
+        <button class="btn btn-ghost" id="reset">Reset demo data</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("home");
+    const s = GS.state();
+    document.getElementById("prof").innerHTML = `
+      <p><b>${s.session?.name || "Guest"}</b></p>
+      <p class="muted">${s.session?.email || ""} · ${s.session?.role || "not signed in"}</p>
+      <p>Gold balance ${GS.grams(s.goldBalance)}</p>
+      <a href="admin/login.html">Switch to admin portal</a>`;
+    document.getElementById("out").onclick = () => { GS.logout(); location.href = "index.html"; };
+    document.getElementById("reset").onclick = () => { GS.reset(); toast("Demo reset"); location.href = "index.html"; };
+  </script>
+</body>
+</html>

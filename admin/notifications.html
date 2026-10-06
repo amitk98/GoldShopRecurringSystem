@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notifications · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("notes");
+    document.getElementById("admin-root").innerHTML = `
+      <div class="kicker">ADM-19</div>
+      <h1 class="serif">Customer notifications</h1>
+      <div class="panel">
+        ${GS.state().notifications.map(n=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <div><div class="chip">${n.type}</div><b>${n.title}</b><div class="muted">${n.time}</div></div>
+        </div>`).join("")}
+      </div>
+      <p class="note" style="margin-top:12px">Events: investment posted, purchase confirmed, offer published, gold-price update. Delivery channel TBD.</p>`;
+  </script>
+</body>
+</html>

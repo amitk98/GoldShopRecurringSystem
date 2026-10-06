@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roles · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("roles");
+    document.getElementById("admin-root").innerHTML = `
+      <div class="kicker">ADM-02 · ADM-11</div>
+      <h1 class="serif">Role-based access</h1>
+      <div class="card-grid">
+        ${GS.state().roles.map(r=>`<article class="card"><div class="chip">RBAC</div><h3 class="serif">${r.name}</h3><p class="muted">${r.perms}</p></article>`).join("")}
+      </div>
+      <p class="note" style="margin-top:16px">Restricted actions (price approval, user deactivation) are reserved for Elevated Admin. Exact matrix is an open BRD question.</p>`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurelia Jewels · Recurring Gold System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="kicker">Jewellery retail · Recurring savings</div>
+        <h1>Accumulate gold on your terms. Redeem it in the showroom.</h1>
+        <p class="lede">Aurelia Recurring Gold lets customers invest any amount, whenever they choose. Each payment is converted to gold weight at that day’s applicable rate. Accumulated gold can be used to buy eligible jewellery, with any shortfall paid in cash at the purchase-day rate.</p>
+        <div class="actions" style="margin-top:22px">
+          <a class="btn btn-gold" href="recurring.html">Start recurring investment</a>
+          <a class="btn btn-ghost" href="catalog.html">Browse catalogue</a>
+          <a class="btn btn-outline" href="demo.html">Presenter guide</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="kicker">Today’s investment preview</div>
+        <h3 class="serif" style="margin:8px 0 16px">No fixed premium. You decide the amount.</h3>
+        <div class="form">
+          <label>Amount (₹)</label>
+          <input id="homeAmt" type="number" value="10000" min="1" />
+          <label>Purity</label>
+          <select id="homePurity"><option>24K</option><option>22K</option></select>
+          <div class="note" id="homePreview"></div>
+          <a class="btn btn-dark" href="recurring.html">Review terms & invest</a>
+        </div>
+      </div>
+    </section>
+    <div class="stat-grid" id="homeStats"></div>
+    <div class="row"><h2 class="serif">Featured jewellery</h2><a href="catalog.html">View all →</a></div>
+    <div class="card-grid" id="homeProducts"></div>
+    <div class="split" style="margin-top:36px">
+      <div class="panel">
+        <div class="kicker">How recurring gold works</div>
+        <ol class="muted">
+          <li>Register and sign in (MFA supported).</li>
+          <li>Open Recurring Gold and review terms — no fixed contribution.</li>
+          <li>Enter any amount. The applicable gold rate is shown before you confirm.</li>
+          <li>Payment posts to the gold ledger as weight, rate, date and reference.</li>
+          <li>Use available gold on eligible products. Pay only the extra weight in cash if needed.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <div class="kicker">Business walkthrough</div>
+        <p class="muted">This prototype maps BRD modules CUS-01 to CUS-21 and ADM-01 to ADM-19. Use demo login <b>meera@demo.shop</b> / <b>Gold@123</b>. Admin: <b>admin@goldshop.test</b> / <b>Admin@123</b>. MFA code <b>482913</b>.</p>
+        <a class="btn btn-gold" href="admin/login.html">Open admin portal</a>
+      </div>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("home");
+    const s = GS.state();
+    document.getElementById("homeStats").innerHTML = [
+      ["Available gold", GS.grams(s.goldBalance)],
+      ["Lifetime invested", GS.money(s.invested)],
+      ["Live 24K / 10g", GS.money(GS.rate10g("24K"))],
+      ["Open offers", s.offers.filter(o=>o.status==="Live").length]
+    ].map(([l,v]) => `<div class="card stat"><span class="muted">${l}</span><b>${v}</b></div>`).join("");
+    document.getElementById("homeProducts").innerHTML = s.products.slice(0,3).map(p => {
+      const pr = GS.productPrice(p);
+      return `<article class="card"><div class="product-art">${jewelSvg()}</div>
+        <div class="chip">${p.category}</div>
+        <h3 class="serif">${p.name}</h3>
+        <p class="muted">${p.purity} · ${p.weight} g ${pr.offer ? "· " + pr.offer : ""}</p>
+        <div class="row"><span class="price">${GS.money(pr.total)}</span><a class="btn btn-gold" href="product.html?id=${p.id}">View</a></div></article>`;
+    }).join("");
+    const preview = () => {
+      const amt = Number(document.getElementById("homeAmt").value||0);
+      const pur = document.getElementById("homePurity").value;
+      const w = amt / GS.ratePerGram(pur);
+      document.getElementById("homePreview").textContent =
+        amt > 0 ? `At ${GS.money(GS.rate10g(pur))} / 10g, ₹${amt.toLocaleString("en-IN")} buys approximately ${w.toFixed(3)} g of ${pur} gold.` : "Enter an amount to see gold weight.";
+    };
+    document.getElementById("homeAmt").oninput = preview;
+    document.getElementById("homePurity").onchange = preview;
+    preview();
+  </script>
+</body>
+</html>

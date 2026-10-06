@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recurring operations · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("recurring");
+    const s = GS.state();
+    const posted = s.ledger.filter(l=>l.status==="Posted");
+    const grams = posted.reduce((a,l)=>a+Math.max(0,l.weight),0);
+    const amt = posted.reduce((a,l)=>a+(l.amount||0),0);
+    document.getElementById("admin-root").innerHTML = `
+      <div class="kicker">ADM-09 · Recurring system dashboard</div>
+      <h1 class="serif">Recurring operations</h1>
+      <div class="kpi">
+        <div class="card stat"><span class="muted">Invested (posted)</span><b>${GS.money(amt)}</b></div>
+        <div class="card stat"><span class="muted">Gold credited</span><b>${grams.toFixed(3)} g</b></div>
+        <div class="card stat"><span class="muted">Customer wallet</span><b>${GS.grams(s.goldBalance)}</b></div>
+        <div class="card stat"><span class="muted">Plan model</span><b>Flexible</b></div>
+      </div>
+      <div class="panel table-wrap" style="margin-top:16px">
+        <p class="note">BRD clarification: no fixed contribution amount. Admin monitors customer-initiated investments, rates applied, and redemptions.</p>
+        <table><thead><tr><th>Ref</th><th>When</th><th>Amount</th><th>Rate</th><th>Weight</th><th>Status</th></tr></thead>
+        <tbody>${s.ledger.map(r=>`<tr><td>${r.id}</td><td>${r.date}</td><td>${r.amount?GS.money(r.amount):"—"}</td><td>${GS.money(r.rate)}</td><td>${r.weight.toFixed(3)} g</td><td>${r.status}</td></tr>`).join("")}</tbody></table>
+      </div>`;
+  </script>
+</body>
+</html>

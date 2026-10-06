@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offers · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("offers");
+    const draw = () => {
+      const s = GS.state();
+      document.getElementById("admin-root").innerHTML = `
+        <div class="kicker">ADM-15 · ADM-16 · ADM-17</div>
+        <h1 class="serif">Offer campaigns</h1>
+        <div class="split">
+          <div class="panel table-wrap">
+            <table><thead><tr><th>Offer</th><th>Scope</th><th>Target</th><th>Value</th><th>Validity</th><th>Status</th></tr></thead>
+            <tbody>${s.offers.map(o=>`<tr><td>${o.name}</td><td>${o.scope}</td><td>${o.target}</td><td>${o.value}</td><td>${o.valid}</td><td>${o.status}</td></tr>`).join("")}</tbody></table>
+          </div>
+          <div class="panel">
+            <h3 class="serif">Create offer</h3>
+            <form class="form" id="of">
+              <input id="on" placeholder="Campaign name" required />
+              <select id="os"><option>Product</option><option>Category</option><option>All</option></select>
+              <input id="ot" placeholder="Target (product / category / all)" />
+              <input id="ov" placeholder="Value e.g. Making 10% off" />
+              <input id="od" placeholder="Validity" value="Sep 2026" />
+              <button class="btn btn-gold">Publish offer</button>
+            </form>
+          </div>
+        </div>`;
+      document.getElementById("of").onsubmit = (e) => {
+        e.preventDefault();
+        GS.addOffer({ name: on.value, scope: os.value, target: ot.value, value: ov.value, valid: od.value });
+        toast("Offer live for customers"); draw();
+      };
+    };
+    draw();
+  </script>
+</body>
+</html>

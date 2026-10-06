@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title"><div class="kicker">CUS-05 · CUS-16 · CUS-17</div><h1 class="serif">Checkout</h1></div>
+    <div class="split" id="root"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("shop");
+    if (!GS.state().session) { location.href = "login.html"; }
+    const params = new URLSearchParams(location.search);
+    if (params.get("buy")) sessionStorage.setItem("gs_buy", params.get("buy"));
+    if (params.get("gold")) sessionStorage.setItem("gs_gold", params.get("gold"));
+    const s = GS.state();
+    const buyId = params.get("buy") || sessionStorage.getItem("gs_buy");
+    let items;
+    if (buyId) {
+      const p = s.products.find(x=>x.id===buyId);
+      items = p ? [{p, qty:1}] : [];
+    } else {
+      items = s.cart.map(c=>({p:s.products.find(x=>x.id===c.id), qty:c.qty})).filter(x=>x.p);
+    }
+    const useGold = (params.get("gold") || sessionStorage.getItem("gs_gold")) === "1";
+    const cashTotal = items.reduce((a,i)=>a+GS.productPrice(i.p).total*i.qty,0);
+    const goldNeed = items.reduce((a,i)=>a + (i.p.eligibleGold ? i.p.weight*i.qty : 0), 0);
+    const goldUse = useGold ? Math.min(s.goldBalance, goldNeed) : 0;
+    const shortfallG = Math.max(0, goldNeed - goldUse);
+    const extraCash = useGold
+      ? Math.round(shortfallG * GS.ratePerGram("24K") + items.reduce((a,i)=>a+GS.productPrice(i.p).making*i.qty,0))
+      : cashTotal;
+    document.getElementById("root").innerHTML = `
+      <div class="panel">
+        ${items.map(i=>`<div class="row" style="margin-bottom:10px"><div><b>${i.p.name}</b><div class="muted">${i.qty} × ${i.p.weight} g</div></div><div>${GS.money(GS.productPrice(i.p).total*i.qty)}</div></div>`).join("")}
+        <label class="muted"><input type="checkbox" id="gold" ${useGold?"checked":""} style="width:auto"> Pay using accumulated recurring gold (eligible items)</label>
+        ${useGold?`<div class="note">Wallet ${GS.grams(s.goldBalance)} · Required ${goldNeed.toFixed(3)} g · Applied ${goldUse.toFixed(3)} g · Extra weight ${shortfallG.toFixed(3)} g at purchase-day 24K rate ${GS.money(GS.rate10g("24K"))}/10g.</div>`:""}
+      </div>
+      <div class="panel">
+        <h3 class="serif">Payment</h3>
+        <div class="row"><span>Gold deducted</span><b>${goldUse.toFixed(3)} g</b></div>
+        <div class="row"><span>Amount to pay</span><b>${GS.money(extraCash)}</b></div>
+        <p class="muted">Payment gateway is out of scope for this demo. Confirm to simulate a successful capture.</p>
+        <button class="btn btn-gold" id="pay">Confirm purchase</button>
+      </div>`;
+    document.getElementById("gold").onchange = (e) => {
+        sessionStorage.setItem("gs_gold", e.target.checked ? "1" : "0");
+      location.reload();
+    };
+    document.getElementById("pay").onclick = () => {
+      sessionStorage.removeItem("gs_buy");
+      sessionStorage.removeItem("gs_gold");
+      const id = GS.placeOrder({
+        payWithGold: goldUse, extraCash,
+        productIds: items.map(i=>i.p.id),
+        total: extraCash
+      });
+      location.href = "confirmation.html?id=" + id;
+    };
+  </script>
+</body>
+</html>

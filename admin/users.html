@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Users · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("users");
+    const draw = () => {
+      const s = GS.state();
+      document.getElementById("admin-root").innerHTML = `
+        <div class="kicker">ADM-06 · ADM-07 · ADM-08</div>
+        <h1 class="serif">Users & people directory</h1>
+        <div class="split">
+          <div class="panel table-wrap">
+            <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>MFA</th><th>Status</th><th></th></tr></thead>
+            <tbody>${s.users.map(u=>`<tr>
+              <td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${u.mfa?"Yes":"No"}</td>
+              <td><span class="badge ${u.status==="Active"?"ok":"err"}">${u.status}</span></td>
+              <td>${u.status==="Active"?`<button class="btn btn-ghost" data-id="${u.id}">Deactivate</button>`:""}</td>
+            </tr>`).join("")}</tbody></table>
+          </div>
+          <div class="panel">
+            <h3 class="serif">Create user / onboard</h3>
+            <form class="form" id="uf">
+              <label>Name</label><input id="n" required />
+              <label>Email</label><input id="e" type="email" required />
+              <label>Role</label>
+              <select id="r"><option>Customer</option><option>Offline Sales</option><option>Shop Admin</option></select>
+              <p class="note">Customer onboarding also writes a people-system record (integration TBD).</p>
+              <button class="btn btn-gold">Create</button>
+            </form>
+          </div>
+        </div>`;
+      document.querySelectorAll("[data-id]").forEach(b => b.onclick = () => { GS.deactivateUser(b.dataset.id); toast("User deactivated (not hard-deleted)"); draw(); });
+      document.getElementById("uf").onsubmit = (ev) => {
+        ev.preventDefault();
+        GS.addUser({
+          name: document.getElementById("n").value,
+          email: document.getElementById("e").value,
+          role: document.getElementById("r").value
+        });
+        toast("User created"); draw();
+      };
+    };
+    draw();
+  </script>
+</body>
+</html>

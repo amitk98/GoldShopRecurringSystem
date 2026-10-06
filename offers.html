@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offers · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title"><div class="kicker">CUS-19 · CUS-21</div><h1 class="serif">Offer prices & promotions</h1></div>
+    <div class="card-grid" id="grid"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("offers");
+    document.getElementById("grid").innerHTML = GS.state().offers.map(o=>`<article class="card">
+      <div class="chip">${o.scope}</div>
+      <h3 class="serif">${o.name}</h3>
+      <p>${o.value}</p>
+      <p class="muted">Applies to ${o.target} · ${o.valid}</p>
+      <span class="badge ${o.status==="Live"?"ok":"warn"}">${o.status}</span>
+    </article>`).join("");
+  </script>
+</body>
+</html>

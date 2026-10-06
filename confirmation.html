@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Purchase confirmed · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title">
+      <div class="kicker">CUS-07 · CUS-20</div>
+      <h1 class="serif">Purchase confirmed</h1>
+    </div>
+    <div class="panel" id="root"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("orders");
+    const id = new URLSearchParams(location.search).get("id");
+    const o = GS.state().orders.find(x=>x.id===id) || GS.state().orders[0];
+    document.getElementById("root").innerHTML = `
+      <p>Thank you. Order <b>${o.id}</b> is <span class="badge ok">${o.status}</span>.</p>
+      <p class="muted">${o.items} · ${GS.money(o.amount)} · ${o.date} · ${o.source}</p>
+      <div class="note">A purchase notification has been placed in the customer inbox. Delivery tracking states are still to be confirmed with the business.</div>
+      <div class="actions" style="margin-top:16px">
+        <a class="btn btn-gold" href="orders.html">Track orders</a>
+        <a class="btn btn-ghost" href="wallet.html">View gold wallet</a>
+      </div>`;
+  </script>
+</body>
+</html>

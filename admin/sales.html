@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("sales");
+    const draw = () => {
+      const s = GS.state();
+      document.getElementById("admin-root").innerHTML = `
+        <div class="kicker">ADM-04 · ADM-05 · UC-20</div>
+        <h1 class="serif">Online & offline sales</h1>
+        <div class="split">
+          <div class="panel table-wrap">
+            <table><thead><tr><th>Id</th><th>Date</th><th>Source</th><th>Person</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>${s.sales.map(x=>`<tr>
+              <td>${x.id}</td><td>${x.date}</td><td>${x.source}</td><td>${x.person}</td><td>${GS.money(x.amount)}</td>
+              <td><span class="badge ${x.status==="Pending"?"warn":"ok"}">${x.status}</span></td>
+              <td>${x.status==="Pending"?`<button class="btn btn-ghost" data-rec="${x.id}">Reconcile</button>`:""}</td>
+            </tr>`).join("")}</tbody></table>
+          </div>
+          <div class="panel">
+            <h3 class="serif">Record offline sale</h3>
+            <form class="form" id="sf">
+              <label>Sales person</label>
+              <select id="person">${s.users.filter(u=>u.role==="Offline Sales").map(u=>`<option>${u.name}</option>`).join("")}</select>
+              <label>Amount (₹)</label><input id="amt" type="number" value="45000" />
+              <label>Date</label><input id="dt" type="date" />
+              <button class="btn btn-gold">Save pending sale</button>
+            </form>
+            <p class="muted">Reconciliation prevents duplicate online/offline posting.</p>
+          </div>
+        </div>`;
+      document.getElementById("dt").value = new Date().toISOString().slice(0,10);
+      document.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => { GS.reconcile(b.dataset.rec); toast("Reconciled"); draw(); });
+      document.getElementById("sf").onsubmit = (e) => {
+        e.preventDefault();
+        GS.addSale({ date: document.getElementById("dt").value, source: "Offline", person: document.getElementById("person").value, amount: Number(document.getElementById("amt").value) });
+        toast("Offline sale recorded");
+        draw();
+      };
+    };
+    draw();
+  </script>
+</body>
+</html>

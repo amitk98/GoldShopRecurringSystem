@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalogue · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title">
+      <div class="kicker">CUS-01 · CUS-02 · CUS-03 · CUS-08</div>
+      <h1 class="serif">Shop by category</h1>
+      <p class="muted">Categories are maintained by admin and appear here dynamically. Search across name, purity and category.</p>
+    </div>
+    <div class="filters">
+      <input class="search" id="q" placeholder="Search products, e.g. coin, 24K, bangle" />
+      <select id="cat"><option value="">All categories</option></select>
+    </div>
+    <div class="card-grid" id="grid"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("shop");
+    const s = GS.state();
+    const cat = document.getElementById("cat");
+    s.categories.filter(c=>c.status==="Active").forEach(c => {
+      cat.insertAdjacentHTML("beforeend", `<option>${c.name}</option>`);
+    });
+    const render = () => {
+      const q = document.getElementById("q").value.toLowerCase();
+      const c = cat.value;
+      const list = s.products.filter(p =>
+        (!c || p.category === c) &&
+        (`${p.name} ${p.purity} ${p.category}`).toLowerCase().includes(q)
+      );
+      document.getElementById("grid").innerHTML = list.map(p => {
+        const pr = GS.productPrice(p);
+        return `<article class="card">
+          <div class="product-art">${jewelSvg()}${p.eligibleGold?'<span class="chip" style="position:absolute;left:12px;bottom:12px">Gold wallet eligible</span>':''}</div>
+          <h3 class="serif">${p.name}</h3>
+          <p class="muted">${p.category} · ${p.purity} · ${p.weight} g</p>
+          ${pr.offer?`<div class="chip">${pr.offer}</div>`:""}
+          <div class="row" style="margin-top:10px"><span class="price">${GS.money(pr.total)}</span>
+            <a class="btn btn-gold" href="product.html?id=${p.id}">Details</a></div>
+        </article>`;
+      }).join("") || `<p class="muted">No products match this search.</p>`;
+    };
+    document.getElementById("q").oninput = render;
+    cat.onchange = render;
+    render();
+  </script>
+</body>
+</html>

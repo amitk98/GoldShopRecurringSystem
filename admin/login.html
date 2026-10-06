@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin login · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="kicker">ADM-01 · Restricted access</div>
+      <h1 class="serif">Shop administration</h1>
+      <p class="muted">Authorised staff only. MFA is mandatory for admin sessions.</p>
+      <form class="form" id="f">
+        <label>Admin email</label>
+        <input id="email" value="admin@goldshop.test" />
+        <label>Password</label>
+        <input id="pw" type="password" value="Admin@123" />
+        <button class="btn btn-gold" type="submit">Continue to MFA</button>
+        <a href="../login.html">Customer login</a>
+      </form>
+    </div>
+  </div>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      if (document.getElementById("email").value === "admin@goldshop.test" && document.getElementById("pw").value === "Admin@123") {
+        sessionStorage.setItem("mfa_pending", "admin");
+        location.href = "../mfa.html";
+      } else toast("Access denied");
+    };
+  </script>
+</body>
+</html>

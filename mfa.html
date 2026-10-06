@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MFA · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="kicker">CUS-18 / ADM-10 · Multi-factor authentication</div>
+      <h1 class="serif">Enter the 6-digit code</h1>
+      <p class="muted">Demo authenticator code is <b>482913</b>. In production this would be SMS, email or TOTP.</p>
+      <form class="form" id="f">
+        <input id="code" maxlength="6" placeholder="••••••" style="letter-spacing:.4em;text-align:center;font-size:24px" />
+        <button class="btn btn-gold" type="submit">Verify</button>
+        <a href="login.html">Back to login</a>
+      </form>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      if (document.getElementById("code").value !== "482913") { toast("Invalid MFA code"); return; }
+      const role = sessionStorage.getItem("mfa_pending") || "customer";
+      const email = sessionStorage.getItem("mfa_email") || "meera@demo.shop";
+      GS.login(email, role);
+      sessionStorage.removeItem("mfa_pending");
+      location.href = role === "admin" ? "admin/dashboard.html" : "index.html";
+    };
+  </script>
+</body>
+</html>

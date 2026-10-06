@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalogue · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("catalog");
+    const draw = () => {
+      const s = GS.state();
+      document.getElementById("admin-root").innerHTML = `
+        <div class="kicker">ADM-12 · ADM-13 · ADM-14</div>
+        <h1 class="serif">Categories & products</h1>
+        <div class="split">
+          <div class="panel">
+            <h3 class="serif">Categories</h3>
+            ${s.categories.map(c=>`<div class="row"><span>${c.name}</span><span class="badge ok">${c.status}</span></div>`).join("")}
+            <form class="form" id="cf" style="margin-top:12px">
+              <input id="cn" placeholder="New category name" required />
+              <button class="btn btn-ghost">Add category</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3 class="serif">Add product</h3>
+            <form class="form" id="pf">
+              <input id="pn" placeholder="Name" required />
+              <select id="pc">${s.categories.map(c=>`<option>${c.name}</option>`).join("")}</select>
+              <select id="pp"><option>24K</option><option>22K</option><option>18K</option></select>
+              <input id="pw" type="number" step="0.1" placeholder="Weight grams" required />
+              <input id="pm" type="number" placeholder="Making charge" value="1500" />
+              <button class="btn btn-gold">Save product</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel table-wrap" style="margin-top:16px">
+          <table><thead><tr><th>Product</th><th>Category</th><th>Purity</th><th>Weight</th><th>Price</th><th>Gold eligible</th></tr></thead>
+          <tbody>${s.products.map(p=>`<tr>
+            <td>${p.name}</td><td>${p.category}</td><td>${p.purity}</td><td>${p.weight} g</td>
+            <td>${GS.money(GS.productPrice(p).total)}</td><td>${p.eligibleGold?"Yes":"No"}</td>
+          </tr>`).join("")}</tbody></table>
+        </div>`;
+      document.getElementById("cf").onsubmit = (e) => { e.preventDefault(); GS.addCategory(cn.value); toast("Category published to customer catalogue"); draw(); };
+      document.getElementById("pf").onsubmit = (e) => {
+        e.preventDefault();
+        GS.addProduct({ name: pn.value, category: pc.value, purity: pp.value, weight: Number(pw.value), making: Number(pm.value) });
+        toast("Product saved"); draw();
+      };
+    };
+    draw();
+  </script>
+</body>
+</html>

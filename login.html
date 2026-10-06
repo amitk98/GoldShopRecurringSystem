@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="kicker">CUS-09 · Secure login</div>
+      <h1 class="serif">Welcome back</h1>
+      <p class="muted">Customer portal. MFA is required after password verification.</p>
+      <form class="form" id="f">
+        <label>Email</label>
+        <input id="email" value="meera@demo.shop" />
+        <label>Password</label>
+        <input id="pw" type="password" value="Gold@123" />
+        <button class="btn btn-gold" type="submit">Continue</button>
+        <p class="muted">New customer? <a href="register.html"><b>Create account</b></a> · <a href="admin/login.html">Admin login</a></p>
+      </form>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const pw = document.getElementById("pw").value;
+      if (email === "admin@goldshop.test" && pw === "Admin@123") {
+        sessionStorage.setItem("mfa_pending", "admin");
+        location.href = "mfa.html";
+        return;
+      }
+      if (pw.length >= 6) {
+        sessionStorage.setItem("mfa_pending", "customer");
+        sessionStorage.setItem("mfa_email", email);
+        location.href = "mfa.html";
+        return;
+      }
+      toast("Invalid credentials");
+    };
+  </script>
+</body>
+</html>

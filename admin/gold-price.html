@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gold price · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    renderAdminChrome("price");
+    const draw = () => {
+      const s = GS.state();
+      document.getElementById("admin-root").innerHTML = `
+        <div class="kicker">ADM-18</div>
+        <h1 class="serif">Gold price board</h1>
+        <p class="muted">Rates are stored per 10 grams. Customer investments use this board at confirmation time. Source may be online feed or manual entry.</p>
+        <div class="split">
+          <div class="panel">
+            ${s.prices.map(p=>`<div class="card stat" style="margin-bottom:12px">
+              <span class="muted">${p.purity} · ${p.source}</span>
+              <b>${GS.money(p.rate)} / 10g</b>
+              <div class="muted">Updated ${p.updatedAt}</div>
+            </div>`).join("")}
+          </div>
+          <div class="panel">
+            <h3 class="serif">Publish rate</h3>
+            <form class="form" id="gf">
+              <label>Purity</label>
+              <select id="pur"><option>24K</option><option>22K</option></select>
+              <label>Rate per 10g (₹)</label>
+              <input id="rate" type="number" value="${s.prices[0].rate}" />
+              <label>Source</label>
+              <select id="src"><option>Manual / Admin</option><option>Online feed (approved)</option></select>
+              <button class="btn btn-gold">Update & notify customers</button>
+            </form>
+          </div>
+        </div>`;
+      document.getElementById("gf").onsubmit = (e) => {
+        e.preventDefault();
+        GS.updatePrice(pur.value, Number(rate.value), src.value);
+        toast("Price published"); draw();
+      };
+    };
+    draw();
+  </script>
+</body>
+</html>

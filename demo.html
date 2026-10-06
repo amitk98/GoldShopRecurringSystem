@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presenter guide · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title">
+      <div class="kicker">Business demo script</div>
+      <h1 class="serif">How to walk the BRD</h1>
+    </div>
+    <div class="panel">
+      <ol>
+        <li><b>Home</b> — live 24K/22K rates, investment preview, featured catalogue (CUS-01).</li>
+        <li><b>Sign in</b> as meera@demo.shop / Gold@123, MFA 482913 (CUS-09, CUS-18).</li>
+        <li><b>Catalogue & search</b> — filter by category created in admin (CUS-02, CUS-03, CUS-08).</li>
+        <li><b>Product</b> — offer price, add to cart, buy, or buy with gold (CUS-04, CUS-05, CUS-19).</li>
+        <li><b>Recurring Gold</b> — any amount, rate shown before confirm, weight credited (CUS-11–13).</li>
+        <li><b>My Gold</b> — ledger with amount, rate, weight, status (CUS-14, CUS-15).</li>
+        <li><b>Checkout with gold</b> — deduct wallet; collect cash for extra grams (CUS-16, CUS-17).</li>
+        <li><b>Orders & notifications</b> (CUS-06, CUS-07, CUS-20, CUS-21).</li>
+        <li><b>Admin</b> admin@goldshop.test / Admin@123 + MFA — dashboard, users, catalogue, offers (product/category/all), gold price, online/offline sales, RBAC (ADM-01–19).</li>
+      </ol>
+      <p class="note">Open <code>index.html</code> in a browser. All pages share one demo ledger in localStorage. Admin gold-price changes immediately affect customer investment conversion.</p>
+      <a class="btn btn-gold" href="index.html">Start customer demo</a>
+      <a class="btn btn-dark" href="admin/login.html">Start admin demo</a>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>renderCustomerChrome("home");</script>
+</body>
+</html>

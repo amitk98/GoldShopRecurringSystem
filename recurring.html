@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recurring Gold · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title">
+      <div class="kicker">CUS-11 · CUS-12 · CUS-13</div>
+      <h1 class="serif">Recurring gold investment</h1>
+      <p class="lede">There is no predefined monthly premium. Invest whenever you choose, based on your capability. Gold weight is credited only after a successful payment, using the rate shown below.</p>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3 class="serif">Invest any amount</h3>
+        <form class="form" id="f">
+          <label>Investment amount (₹)</label>
+          <input id="amt" type="number" min="1" value="5000" />
+          <label>Gold type / purity</label>
+          <select id="pur"><option>24K</option><option>22K</option></select>
+          <div class="note" id="prev"></div>
+          <p class="muted">Gateway settlement is out of scope. Confirm simulates a successful capture and posts the ledger.</p>
+          <button class="btn btn-gold" type="submit">Confirm investment</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 class="serif">Applicable terms</h3>
+        <ul class="muted">
+          <li>Rate is traceable to admin-published 10g price and timestamp.</li>
+          <li>Weight = amount ÷ (rate per gram).</li>
+          <li>Failed payments do not credit gold.</li>
+          <li>Accumulated gold may be used on eligible products.</li>
+          <li>If product weight exceeds wallet, pay the extra grams at the purchase-day rate.</li>
+        </ul>
+        <a href="wallet.html">Open gold wallet & history →</a>
+      </div>
+    </div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("recurring");
+    if (!GS.state().session) location.href = "login.html";
+    const prev = () => {
+      const amt = Number(document.getElementById("amt").value||0);
+      const pur = document.getElementById("pur").value;
+      const rate = GS.rate10g(pur);
+      const w = amt / (rate/10);
+      document.getElementById("prev").innerHTML = `Applicable ${pur} rate <b>${GS.money(rate)} / 10g</b> (as of ${GS.state().prices[0].updatedAt}). This investment will credit approximately <b>${w.toFixed(3)} g</b>.`;
+    };
+    document.getElementById("amt").oninput = prev;
+    document.getElementById("pur").onchange = prev;
+    prev();
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      const rec = GS.invest(Number(document.getElementById("amt").value), document.getElementById("pur").value);
+      location.href = "wallet.html?inv=" + rec.id;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notifications · Aurelia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-title"><div class="kicker">CUS-20 · CUS-21</div><h1 class="serif">Notifications</h1>
+      <p class="muted">Channels (SMS / email / push) are TBD. This inbox shows event types the BRD requires.</p></div>
+    <div class="panel" id="list"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    renderCustomerChrome("home");
+    document.getElementById("list").innerHTML = GS.state().notifications.map(n=>`
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <div><div class="chip">${n.type}</div><b>${n.title}</b><div class="muted">${n.time}</div></div>
+        ${n.unread?'<span class="badge warn">New</span>':''}
+      </div>`).join("");
+  </script>
+</body>
+</html>
